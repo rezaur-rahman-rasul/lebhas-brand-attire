@@ -12,6 +12,7 @@ import com.lebhas.creativesaas.identity.application.WorkspaceAuthorizationServic
 import com.lebhas.creativesaas.redis.RedisSignedUrlCache;
 import com.lebhas.creativesaas.sharing.application.ShareLinkService;
 import com.lebhas.creativesaas.storage.application.StorageFileService;
+import com.lebhas.creativesaas.usage.application.ShareUsageAccessService;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -36,6 +37,7 @@ class DownloadServiceUnitTest {
     private final RedisSignedUrlCache redisSignedUrlCache = mock(RedisSignedUrlCache.class);
     private final AssetCacheTtlStrategy assetCacheTtlStrategy = mock(AssetCacheTtlStrategy.class);
     private final StorageProperties storageProperties = new StorageProperties();
+    private final ShareUsageAccessService shareUsageAccessService = mock(ShareUsageAccessService.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-05-15T10:00:00Z"), ZoneOffset.UTC);
 
     private final DownloadService downloadService = new DownloadService(
@@ -48,6 +50,7 @@ class DownloadServiceUnitTest {
             redisSignedUrlCache,
             assetCacheTtlStrategy,
             storageProperties,
+            shareUsageAccessService,
             clock);
 
     @Test

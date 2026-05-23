@@ -10,6 +10,8 @@ import com.lebhas.creativesaas.download.infrastructure.persistence.DownloadLogRe
 import com.lebhas.creativesaas.generatedversion.domain.GeneratedVersionEntity;
 import com.lebhas.creativesaas.generatedversion.infrastructure.persistence.GeneratedVersionRepository;
 import com.lebhas.creativesaas.identity.application.WorkspaceAuthorizationService;
+import com.lebhas.creativesaas.usage.application.DownloadUsageTrackingService;
+import com.lebhas.creativesaas.usage.application.dto.DownloadUsageTrackingCommand;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -25,19 +27,22 @@ public class DownloadHistoryService {
     private final AssetDownloadTrackingService assetDownloadTrackingService;
     private final AssetService assetService;
     private final GeneratedVersionRepository generatedVersionRepository;
+    private final DownloadUsageTrackingService downloadUsageTrackingService;
 
     public DownloadHistoryService(
             WorkspaceAuthorizationService workspaceAuthorizationService,
             DownloadLogRepository downloadLogRepository,
             AssetDownloadTrackingService assetDownloadTrackingService,
             AssetService assetService,
-            GeneratedVersionRepository generatedVersionRepository
+            GeneratedVersionRepository generatedVersionRepository,
+            DownloadUsageTrackingService downloadUsageTrackingService
     ) {
         this.workspaceAuthorizationService = workspaceAuthorizationService;
         this.downloadLogRepository = downloadLogRepository;
         this.assetDownloadTrackingService = assetDownloadTrackingService;
         this.assetService = assetService;
         this.generatedVersionRepository = generatedVersionRepository;
+        this.downloadUsageTrackingService = downloadUsageTrackingService;
     }
 
     @Transactional
@@ -57,7 +62,7 @@ public class DownloadHistoryService {
             UUID actorUserId,
             DownloadRequestContext requestContext
     ) {
-        requireGeneratedVersion(workspaceId, generatedVersionId);
+        GeneratedVersionEntity generatedVersion = requireGeneratedVersion(workspaceId, generatedVersionId);
         downloadLogRepository.save(DownloadLogEntity.create(
                 workspaceId,
                 generatedVersionId,
@@ -65,6 +70,15 @@ public class DownloadHistoryService {
                 normalizeSource(requestContext),
                 normalizeIp(requestContext),
                 normalizeUserAgent(requestContext)));
+        downloadUsageTrackingService.trackGeneratedVersionDownload(new DownloadUsageTrackingCommand(
+                workspaceId,
+                generatedVersionId,
+                generatedVersion.getAssetId(),
+                actorUserId,
+                normalizeSource(requestContext),
+                normalizeIp(requestContext),
+                normalizeUserAgent(requestContext),
+                null));
     }
 
     @Transactional(readOnly = true)

@@ -137,7 +137,7 @@ public class AiMonitoringKafkaEventConfiguration {
     }
 
     @Bean
-    NewTopic aiCostEstimatedTopic(AiMonitoringKafkaTopicNames topicNames) {
+    NewTopic aiMonitoringCostEstimatedTopic(AiMonitoringKafkaTopicNames topicNames) {
         return topic(topicNames.costEstimated());
     }
 

@@ -12,6 +12,8 @@ public interface AiToolProviderRepository extends JpaRepository<AiToolProvider, 
 
     Optional<AiToolProvider> findByProviderCodeAndDeletedFalse(String providerCode);
 
+    Optional<AiToolProvider> findByIdAndDeletedFalse(UUID id);
+
     boolean existsByProviderCodeAndDeletedFalse(String providerCode);
 
     List<AiToolProvider> findAllByDeletedFalseOrderByProviderNameAsc();

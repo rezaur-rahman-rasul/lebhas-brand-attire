@@ -19,6 +19,8 @@ import com.lebhas.creativesaas.redis.RedisSignedUrlCache;
 import com.lebhas.creativesaas.sharing.application.ShareLinkService;
 import com.lebhas.creativesaas.storage.application.StorageFileService;
 import com.lebhas.creativesaas.storage.domain.StorageFileEntity;
+import com.lebhas.creativesaas.usage.application.ShareUsageAccessService;
+import com.lebhas.creativesaas.usage.application.dto.ShareUsageTrackingCommand;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +42,7 @@ public class DownloadService {
     private final RedisSignedUrlCache redisSignedUrlCache;
     private final AssetCacheTtlStrategy assetCacheTtlStrategy;
     private final StorageProperties storageProperties;
+    private final ShareUsageAccessService shareUsageAccessService;
     private final Clock clock;
 
     public DownloadService(
@@ -52,6 +55,7 @@ public class DownloadService {
             RedisSignedUrlCache redisSignedUrlCache,
             AssetCacheTtlStrategy assetCacheTtlStrategy,
             StorageProperties storageProperties,
+            ShareUsageAccessService shareUsageAccessService,
             Clock clock
     ) {
         this.workspaceAuthorizationService = workspaceAuthorizationService;
@@ -63,6 +67,7 @@ public class DownloadService {
         this.redisSignedUrlCache = redisSignedUrlCache;
         this.assetCacheTtlStrategy = assetCacheTtlStrategy;
         this.storageProperties = storageProperties;
+        this.shareUsageAccessService = shareUsageAccessService;
         this.clock = clock;
     }
 
@@ -86,7 +91,13 @@ public class DownloadService {
                 shareLink.workspaceId(),
                 generatedVersion.getStorageFileId());
         AssetUrlView urlView = resolveGeneratedVersionDownloadUrl(generatedVersion, storageFile);
-        shareLinkService.registerAccess(shareLink.token());
+        shareUsageAccessService.recordPublicShareAccess(new ShareUsageTrackingCommand(
+                shareLink.token(),
+                null,
+                requestContext == null ? null : requestContext.ipAddress(),
+                requestContext == null ? null : requestContext.userAgent(),
+                null,
+                null));
         downloadHistoryService.recordGeneratedVersionDownload(
                 shareLink.workspaceId(),
                 shareLink.generatedVersionId(),

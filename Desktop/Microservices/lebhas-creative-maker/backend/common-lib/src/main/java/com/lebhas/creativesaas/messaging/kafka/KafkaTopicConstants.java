@@ -64,6 +64,7 @@ public final class KafkaTopicConstants {
     public static final String SIGNED_URL_GENERATED = "signed.url.generated";
     public static final String DOWNLOAD_COMPLETED = "download.completed";
     public static final String SHARE_LINK_CREATED = "share.link.created";
+    public static final String SHARE_LINK_ACCESSED = "share.link.accessed";
     public static final String AI_PIPELINE_UPDATED = "ai.pipeline.updated";
     public static final String AI_LAYER_UPDATED = "ai.layer.updated";
     public static final String AI_PROVIDER_UPDATED = "ai.provider.updated";
@@ -88,6 +89,13 @@ public final class KafkaTopicConstants {
     public static final String CREDITS_RESERVED = "credits.reserved";
     public static final String CREDITS_FINALIZED = "credits.finalized";
     public static final String CREDITS_REFUNDED = "credits.refunded";
+    public static final String USAGE_UPDATED = "usage.updated";
+    public static final String USAGE_SNAPSHOT_CREATED = "usage.snapshot.created";
+    public static final String DOWNLOAD_TRACKED = "download.tracked";
+    public static final String SHARE_ACCESSED = "share.accessed";
+    public static final String WORKSPACE_LIMIT_EXCEEDED = "workspace.limit.exceeded";
+    public static final String GENERATION_BLOCKED_INSUFFICIENT_CREDITS = "generation.blocked.insufficient.credits";
+    public static final String BILLING_USAGE_LOGGED = "billing.usage.logged";
 
     private KafkaTopicConstants() {
     }

@@ -22,6 +22,8 @@ public interface WorkspaceMembershipRepository extends JpaRepository<WorkspaceMe
 
     long countByUserIdAndStatusAndDeletedFalse(UUID userId, WorkspaceMembershipStatus status);
 
+    long countByWorkspaceIdAndStatusAndDeletedFalse(UUID workspaceId, WorkspaceMembershipStatus status);
+
     boolean existsByUserIdAndWorkspaceIdAndStatusAndDeletedFalse(
             UUID userId,
             UUID workspaceId,

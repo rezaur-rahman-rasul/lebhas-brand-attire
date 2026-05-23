@@ -1,12 +1,21 @@
 package com.lebhas.creativesaas.usage.infrastructure.persistence;
 
-import com.lebhas.creativesaas.common.jpa.TenantAwareRepository;
-import com.lebhas.creativesaas.usage.domain.UsageBillingLogEntity;
+import com.lebhas.creativesaas.usage.domain.UsageBillingLog;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-public interface UsageBillingLogRepository extends TenantAwareRepository<UsageBillingLogEntity> {
+public interface UsageBillingLogRepository extends JpaRepository<UsageBillingLog, UUID> {
 
-    List<UsageBillingLogEntity> findAllByGeneratedVersionIdAndDeletedFalse(UUID generatedVersionId);
+    List<UsageBillingLog> findAllByWorkspaceIdOrderByCreatedAtDesc(UUID workspaceId);
+
+    Optional<UsageBillingLog> findByWorkspaceIdAndReferenceTypeAndReferenceId(UUID workspaceId, String referenceType, UUID referenceId);
+
+    List<UsageBillingLog> findAllByReferenceTypeAndReferenceId(String referenceType, UUID referenceId);
+
+    default List<UsageBillingLog> findAllByGeneratedVersionIdAndDeletedFalse(UUID generatedVersionId) {
+        return findAllByReferenceTypeAndReferenceId("GENERATED_VERSION", generatedVersionId);
+    }
 }
